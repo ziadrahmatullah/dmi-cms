@@ -345,6 +345,7 @@ export function Layout() {
           {sidebarOpen ? (
             <>
               <div className="flex items-center gap-2 overflow-hidden">
+                <img src="/logo.svg" alt="DMI" className="h-8 w-8 shrink-0 rounded-lg" />
                 <h1 className="font-bold text-lg whitespace-nowrap">DMI CMS Panel</h1>
               </div>
               <button
@@ -357,9 +358,10 @@ export function Layout() {
           ) : (
             <button
               onClick={toggleSidebar}
-              className="p-1.5 rounded-lg hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
+              className="rounded-lg hover:opacity-80 transition-opacity"
+              title="Expand sidebar"
             >
-              <PanelLeftOpen className="h-4 w-4" />
+              <img src="/logo.svg" alt="DMI" className="h-9 w-9 rounded-lg" />
             </button>
           )}
         </div>
