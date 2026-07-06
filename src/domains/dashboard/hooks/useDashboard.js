@@ -23,3 +23,10 @@ export function useDashboardQurban(params = {}) {
     queryFn: () => dashboardService.getQurban(params),
   });
 }
+
+export function useDashboardCategoryAllocation(params = {}) {
+  return useQuery({
+    queryKey: [KEY, "category-allocation", params],
+    queryFn: () => dashboardService.getCategoryAllocation(params),
+  });
+}

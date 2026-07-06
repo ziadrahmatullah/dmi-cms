@@ -212,9 +212,9 @@ function NavItem({ item, isActive, collapsed }) {
       to={item.to}
       title={item.label}
       className={cn(
-        "flex items-center gap-3 rounded-lg text-sm font-medium transition-all duration-200 hover:bg-accent",
+        "flex items-center gap-3 rounded-lg text-sm font-medium transition-all duration-200 hover:bg-white/10",
         collapsed ? "p-2 justify-center" : "px-3 py-2",
-        isActive ? "bg-primary text-primary-foreground hover:bg-primary/90" : "text-muted-foreground hover:text-foreground"
+        isActive ? "bg-white text-emerald-700 hover:bg-white/90" : "text-emerald-100 hover:text-white"
       )}
     >
       {item.icon && <item.icon className="h-4 w-4 shrink-0" />}
@@ -335,22 +335,22 @@ export function Layout() {
       <motion.aside
         animate={{ width: sidebarWidth, x: isMobile && !sidebarOpen ? -sidebarWidth : 0 }}
         transition={{ duration: 0.2, ease: "easeInOut" }}
-        className="border-r bg-card fixed inset-y-0 left-0 z-10 overflow-hidden flex flex-col"
+        className="border-r border-emerald-600 dark:border-emerald-900 bg-emerald-700 dark:bg-emerald-950 fixed inset-y-0 left-0 z-10 overflow-hidden flex flex-col"
         style={{ width: sidebarWidth }}
       >
         {/* Header */}
         <div
-          className={cn("h-16 px-4 border-b flex items-center shrink-0", sidebarOpen ? "justify-between" : "justify-center")}
+          className={cn("h-16 px-4 border-b border-emerald-600 dark:border-emerald-900 flex items-center shrink-0", sidebarOpen ? "justify-between" : "justify-center")}
         >
           {sidebarOpen ? (
             <>
               <div className="flex items-center gap-2 overflow-hidden">
-                <img src="/logo.svg" alt="DMI" className="h-8 w-8 shrink-0 rounded-lg" />
-                <h1 className="font-bold text-lg whitespace-nowrap">DMI CMS Panel</h1>
+                <img src="/logo.png" alt="DMI" className="h-8 w-8 shrink-0 rounded-lg" />
+                <h1 className="font-bold text-lg whitespace-nowrap text-white">DMI CMS Panel</h1>
               </div>
               <button
                 onClick={toggleSidebar}
-                className="p-1.5 rounded-lg hover:bg-accent text-muted-foreground hover:text-foreground transition-colors shrink-0"
+                className="p-1.5 rounded-lg hover:bg-white/10 text-emerald-100 hover:text-white transition-colors shrink-0"
               >
                 <PanelLeftClose className="h-4 w-4" />
               </button>
@@ -361,7 +361,7 @@ export function Layout() {
               className="rounded-lg hover:opacity-80 transition-opacity"
               title="Expand sidebar"
             >
-              <img src="/logo.svg" alt="DMI" className="h-9 w-9 rounded-lg" />
+              <img src="/logo.png" alt="DMI" className="h-9 w-9 rounded-lg" />
             </button>
           )}
         </div>
@@ -380,11 +380,11 @@ export function Layout() {
               return (
                 <div className={cn("mt-4", !sidebarOpen && "mt-3")} key={section.sectionLabel}>
                   {sidebarOpen ? (
-                    <div className="text-xs font-semibold px-2 mb-2 text-muted-foreground tracking-wider">
+                    <div className="text-xs font-semibold px-2 mb-2 text-emerald-200/80 tracking-wider">
                       {section.sectionLabel}
                     </div>
                   ) : (
-                    <div className="border-t border-border mx-1 mb-2" />
+                    <div className="border-t border-white/20 mx-1 mb-2" />
                   )}
                   {section.items.map((item) => {
                     const isActive =
@@ -400,20 +400,20 @@ export function Layout() {
         </nav>
 
         {/* User */}
-        <div className={cn("border-t p-3 shrink-0", !sidebarOpen && "flex justify-center")}>
+        <div className={cn("border-t border-emerald-600 dark:border-emerald-900 p-3 shrink-0", !sidebarOpen && "flex justify-center")}>
           {sidebarOpen ? (
             <div className="flex items-center gap-3 px-2 py-1">
-              <div className="rounded-full bg-accent flex items-center justify-center h-9 w-9 text-xs font-bold uppercase select-none shrink-0">
+              <div className="rounded-full bg-white/15 text-white flex items-center justify-center h-9 w-9 text-xs font-bold uppercase select-none shrink-0">
                 {userInitials}
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="font-semibold text-sm truncate">{user?.full_name || "User"}</span>
-                <span className="text-xs text-muted-foreground truncate">{user?.email || ""}</span>
+                <span className="font-semibold text-sm text-white truncate">{user?.full_name || "User"}</span>
+                <span className="text-xs text-emerald-200/80 truncate">{user?.email || ""}</span>
               </div>
             </div>
           ) : (
             <div
-              className="rounded-full bg-accent flex items-center justify-center h-9 w-9 text-xs font-bold uppercase select-none"
+              className="rounded-full bg-white/15 text-white flex items-center justify-center h-9 w-9 text-xs font-bold uppercase select-none"
               title={user?.full_name}
             >
               {userInitials}

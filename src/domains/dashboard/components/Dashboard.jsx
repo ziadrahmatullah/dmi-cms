@@ -6,6 +6,7 @@ import {
   useDashboardMasterData,
   useDashboardTransaction,
   useDashboardQurban,
+  useDashboardCategoryAllocation,
 } from "../hooks/useDashboard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
@@ -291,6 +292,147 @@ function QurbanSection() {
   );
 }
 
+// ─── category allocation ──────────────────────────────────────────────────────
+
+function formatPct(v) {
+  return `${Number(v || 0).toFixed(1).replace(".", ",")}%`;
+}
+
+function AllocationTable({ rows, typeLabel, totalAmount }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b text-muted-foreground text-xs">
+            <th className="py-2 pr-3 text-left w-8">No</th>
+            <th className="py-2 pr-3 text-left">Kategori {typeLabel}</th>
+            <th className="py-2 pr-3 text-right">Total {typeLabel === "Pemasukan" ? "Penerimaan" : "Pengeluaran"}</th>
+            <th className="py-2 text-right">% Dari Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={4} className="py-6 text-center text-muted-foreground text-xs">
+                Tidak ada data
+              </td>
+            </tr>
+          ) : (
+            rows.map((row, i) => (
+              <tr key={row.category_id} className="border-b last:border-0">
+                <td className="py-2 pr-3 text-muted-foreground">{i + 1}</td>
+                <td className="py-2 pr-3 font-medium">{row.category_name}</td>
+                <td className="py-2 pr-3 text-right tabular-nums">
+                  Rp {Number(row.total_amount || 0).toLocaleString("id-ID")}
+                </td>
+                <td className="py-2 text-right tabular-nums">{formatPct(row.percentage)}</td>
+              </tr>
+            ))
+          )}
+        </tbody>
+        {rows.length > 0 && (
+          <tfoot>
+            <tr className="border-t font-semibold">
+              <td colSpan={2} className="pt-3 text-xs text-muted-foreground">Total</td>
+              <td className="pt-3 text-right tabular-nums">
+                Rp {Number(totalAmount || 0).toLocaleString("id-ID")}
+              </td>
+              <td className="pt-3 text-right">100%</td>
+            </tr>
+          </tfoot>
+        )}
+      </table>
+    </div>
+  );
+}
+
+function CategoryAllocationSection() {
+  const [filter, setFilter] = useState("mtd");
+  const [year, setYear] = useState(currentYear);
+  const [month, setMonth] = useState(new Date().getMonth() + 1);
+
+  const handleFilterChange = (key, val) => {
+    if (key === "filter") setFilter(val);
+    if (key === "year") setYear(val);
+    if (key === "month") setMonth(val);
+  };
+
+  const params = { filter, year, ...(filter === "mtd" && { month }) };
+  const { data, isLoading } = useDashboardCategoryAllocation(params);
+
+  const incomeCategories = data?.income?.categories ?? [];
+  const expenseCategories = data?.expense?.categories ?? [];
+
+  const incomeChartData = incomeCategories.map((c) => ({
+    name: c.category_name,
+    amount: c.total_amount,
+  }));
+  const expenseChartData = expenseCategories.map((c) => ({
+    name: c.category_name,
+    amount: c.total_amount,
+  }));
+
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <SectionTitle>Alokasi Kategori</SectionTitle>
+        <PeriodFilter filter={filter} year={year} month={month} onFilterChange={handleFilterChange} />
+      </div>
+
+      {isLoading ? (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="h-72 rounded-xl bg-muted animate-pulse" />
+          <div className="h-72 rounded-xl bg-muted animate-pulse" />
+        </div>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-semibold">Alokasi Pemasukan (Sumber Dana)</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <AllocationTable
+                rows={incomeCategories}
+                typeLabel="Pemasukan"
+                totalAmount={data?.income?.total}
+              />
+              <DonutChart
+                title="Distribusi Kategori Pemasukan"
+                data={incomeChartData}
+                nameKey="name"
+                valueKey="amount"
+                formatValue={formatRupiah}
+                colors={["#6366f1", "#10b981", "#f59e0b", "#3b82f6", "#8b5cf6", "#ec4899", "#14b8a6", "#f43f5e"]}
+              />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-semibold">Alokasi Pengeluaran</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <AllocationTable
+                rows={expenseCategories}
+                typeLabel="Pengeluaran"
+                totalAmount={data?.expense?.total}
+              />
+              <DonutChart
+                title="Distribusi Kategori Pengeluaran"
+                data={expenseChartData}
+                nameKey="name"
+                valueKey="amount"
+                formatValue={formatRupiah}
+                colors={["#f43f5e", "#f59e0b", "#6366f1", "#10b981", "#ec4899", "#3b82f6", "#14b8a6", "#8b5cf6"]}
+              />
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </section>
+  );
+}
+
 // ─── main ─────────────────────────────────────────────────────────────────────
 
 export function Dashboard() {
@@ -302,6 +444,7 @@ export function Dashboard() {
       </div>
       <MasterDataSection />
       <TransactionSection />
+      <CategoryAllocationSection />
       <QurbanSection />
     </div>
   );

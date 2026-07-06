@@ -21,4 +21,12 @@ export const dashboardService = {
     const res = await apiClient.get("/api/dashboard/qurban", query);
     return res.data ?? {};
   },
+
+  getCategoryAllocation: async (params = {}) => {
+    const { filter = "mtd", year, month } = params;
+    const query = { filter, year };
+    if (month) query.month = month;
+    const res = await apiClient.get("/api/dashboard/category-allocation", query);
+    return res.data ?? {};
+  },
 };
